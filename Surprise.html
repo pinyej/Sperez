@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Little Birthday Surprise</title>
+<meta name="claude:search" content="An interactive birthday surprise page. Visitors unlock it with a code, see a flower bouquet, blow out cake candles, pick a flower and open an envelope with a letter. Soft pink botanical style.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f9ecea;--bg2:#fff9f5;--card:#fffaf6;--ink:#684d50;--head:#7d4f5e;--rose:#a85e73;--line:#ecd7d4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#21181b;--bg2:#32252a;--card:#2f2327;--ink:#ead9da;--head:#f3c9d2;--line:#4d383e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#21181b;--bg2:#32252a;--card:#2f2327;--ink:#ead9da;--head:#f3c9d2;--line:#4d383e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg) 75%) var(--bg);color:var(--ink);font:15px/1.7 'DM Sans',sans-serif;text-align:center;overflow-x:hidden;min-height:100vh}
+.screen{display:none;min-height:100vh;padding:32px 20px;flex-direction:column;justify-content:center;align-items:center;gap:18px;max-width:520px;margin:auto}
+.screen.active{display:flex;animation:in .6s}
+@keyframes in{from{opacity:0}}
+h1,h2{font-family:'Playfair Display',serif;font-weight:500;color:var(--head);margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:34px}h2{font-size:26px}p{margin:0;max-width:400px}
+button{font:inherit;cursor:pointer}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border:1px solid var(--rose);border-radius:30px;padding:11px 24px;background:var(--card);color:var(--ink)}
+.primary{background:var(--rose);color:#fff}
+.card{width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 14px 34px #7a42501c}
+svg{display:block;max-width:100%}
+.pin{width:190px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:center;font-size:24px;letter-spacing:9px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.choices .card{padding:12px 4px;color:var(--ink);font-family:'Playfair Display',serif}
+.choices svg{width:100%;height:130px}
+.flame{transform-box:fill-box;transform-origin:bottom;animation:f .35s infinite alternate;cursor:pointer}
+@keyframes f{to{transform:scale(.9,1.08) rotate(3deg)}}
+.smoke{opacity:0}.out .flame{display:none}.out .smoke{animation:s 1.8s forwards}
+@keyframes s{20%{opacity:.6}to{opacity:0;transform:translateY(-18px)}}
+.env{width:240px;cursor:pointer;background:none;border:0;padding:0}
+.flap{transform-origin:120px 40px;transition:transform .6s}
+.open .flap{transform:scaleY(-.55)}.open .seal{display:none}
+.letter{display:none;text-align:left;white-space:pre-line;width:100%;padding:32px 22px;font:15px/32px 'Playfair Display',serif;color:#654b4f;background:repeating-linear-gradient(#fffdf8 0 31px,#eadfda 31px 32px);background-position:0 32px;border-left:5px solid #e4c3c0;border-radius:6px;box-shadow:0 12px 34px #80545b30}
+.heart{position:fixed;bottom:-30px;color:#d58da0;pointer-events:none;animation:up 5s linear forwards}
+@keyframes up{to{transform:translateY(-110vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.heart{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs">
+<radialGradient id="pet" cx="50%" cy="90%" r="90%"><stop offset="0" stop-color="#d97f0b"/><stop offset=".55" stop-color="#f7bd1d"/><stop offset="1" stop-color="#ffe26a"/></radialGradient>
+<radialGradient id="seed"><stop offset="0" stop-color="#3a2212"/><stop offset=".7" stop-color="#5d381b"/><stop offset="1" stop-color="#2b180c"/></radialGradient>
+<radialGradient id="red" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#f3a2b4"/><stop offset=".6" stop-color="#c94f70"/><stop offset="1" stop-color="#84243f"/></radialGradient>
+<linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd3da"/><stop offset="1" stop-color="#d9647f"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fae72"/><stop offset="1" stop-color="#3f6340"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a083"/><stop offset=".45" stop-color="#ecd0b6"/><stop offset="1" stop-color="#b98d72"/></linearGradient>
+</defs></svg>
+
+<section class="screen active" id="s1">
+<h1>Miss, is it your birthday?</h1><p>I have a tiny question for you… and perhaps a little surprise.</p>
+<div class="btns"><button class="btn primary" onclick="go(2)">Yes, it is! ♡</button><button class="btn" onclick="say('r1','Are you sure, Miss? I have a feeling today is a very special day… ♡')">No… maybe another day?</button></div><p id="r1"></p>
+</section>
+<section class="screen" id="s2">
+<h1>Would you like a surprise?</h1><p>I promise it's made with lots of love.</p>
+<div class="btns"><button class="btn primary" onclick="go(3)">Of course!</button><button class="btn" onclick="go(3)">I need a little hint…</button></div>
+</section>
+<section class="screen" id="s3">
+<h2>One tiny code stands between you and your surprise.</h2><p>Enter the four-digit password.</p>
+<input class="pin" id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Password">
+<button class="btn primary" onclick="check()">Unlock</button><p id="r3"></p>
+</section>
+<section class="screen" id="s4">
+<h1>A bouquet of love</h1><p>Some flowers say what words sometimes cannot.</p>
+<div class="card"><svg id="bouquet" viewBox="0 0 320 340" role="img" aria-label="Bouquet of sunflowers, roses and tulips"></svg></div>
+<p>Made with love, just for you.</p><button class="btn primary" onclick="go(5)">There's more…</button>
+</section>
+<section class="screen" id="s5">
+<h1>A birthday cake for you</h1><p>Tap each little flame to blow out the candles, and make a wish!</p>
+<div class="card"><svg id="cake" viewBox="0 0 300 260"></svg><p id="r5">Three little wishes, just for you.</p></div>
+<button class="btn primary" onclick="go(6)">Continue ♡</button>
+</section>
+<section class="screen" id="s6">
+<h1>Would you like to read a letter?</h1><p>It's something I have been wanting to tell you.</p>
+<div class="btns"><button class="btn primary" onclick="go(7)">Yes, I'd love to!</button><button class="btn" onclick="say('r6','It\'s written by a student who appreciates you more than a simple thank-you can say. Surely that\'s worth a little peek? ♡')">Hmm… convince me.</button></div><p id="r6"></p>
+</section>
+<section class="screen" id="s7">
+<h1>Which one catches your eye?</h1><p>Each flower has a little message waiting for you.</p>
+<div class="choices">
+<button class="card" onclick="go(8)"><svg viewBox="0 0 100 160"><use href="#tulip"/></svg>Tulip</button>
+<button class="card" onclick="go(9)"><svg viewBox="0 0 100 160"><use href="#rose"/></svg>Rose</button>
+<button class="card" onclick="go(10)"><svg viewBox="0 0 100 160"><use href="#sun"/></svg>Sunflower</button>
+</div><p>Take your time. There's no wrong choice.</p>
+</section>
+<section class="screen" id="s8">
+<svg viewBox="0 0 100 160" width="110"><use href="#tulip"/></svg><h2>A tulip for the memories</h2>
+<div class="card">Remember all the little moments in class? The laughs, the stories, and the times you made a hard lesson feel easy. You may have forgotten some of them, but I've kept them all. Thank you for making English something to look forward to. ♡</div>
+<button class="btn primary" onclick="go(7)">Choose another flower</button>
+</section>
+<section class="screen" id="s9">
+<svg viewBox="0 0 100 160" width="110"><use href="#rose"/></svg><h2>A rose for your new year</h2>
+<div class="card">May your days bloom with happiness, your heart always find reasons to smile, and your new year be filled with beautiful opportunities, peaceful moments, and all the love you deserve. Happy Birthday, Miss! ♡</div>
+<button class="btn primary" onclick="go(7)">Choose another flower</button>
+</section>
+<section class="screen" id="s10">
+<svg viewBox="0 0 100 160" width="120"><use href="#sun"/></svg>
+<h2>Oh! You've found your student's favorite flower!</h2><p>Baneen's sunflower! How lovely. And it has a little secret for you…</p>
+<button class="env" id="env" onclick="tap()" aria-label="Envelope"><svg viewBox="0 0 240 190"><rect x="10" y="40" width="220" height="140" rx="8" fill="#d99aa8"/><path d="M10 45L120 125L10 178Z" fill="#e8b7c0"/><path d="M230 45L120 125L230 178Z" fill="#e2acb7"/><path d="M14 180L120 102L226 180Z" fill="#efc5cc"/><path class="flap" d="M10 40H230L126 122Q120 126 114 122Z" fill="#f6d6da" stroke="#d99aa8"/><g class="seal"><circle cx="120" cy="120" r="19" fill="#9c3f58"/><text x="120" y="127" text-anchor="middle" fill="#ffe4e8" font-size="20">♥</text></g></svg></button>
+<p id="r10"></p>
+<div class="letter" id="letter">Happy Birthday, Miss! 🌷🤍
+
+I hope your special day is as beautiful and wonderful as the person you are.
+
+May this new year of your life bring you endless happiness, beautiful surprises, peaceful days, and everything your heart wishes for.
+
+I just want you to know how grateful I am that our paths crossed. You have been so much more than just an English teacher. You've been a source of encouragement, kindness, inspiration, and so many beautiful memories.
+
+Thank you for every little thing you've done, every kind word, every laugh, and every moment that made learning with you special. You have a way of making people feel appreciated, and I hope today you feel just as loved and appreciated as you make others feel.
+
+Some people teach lessons, but some leave flowers in our hearts. You are one of those rare people, Miss. And no matter how much time passes, the kindness and beautiful memories you've left with us will always remain.
+
+Please never stop being the lovely, funny, and wonderful person you are. The world needs more people like you!
+
+Wishing you a birthday filled with love, laughter, and all the beautiful things life has to offer.
+
+<i>With lots of love,
+Your student, Baneen ♡</i></div>
+<div class="btns" id="more" hidden><button class="btn primary" onclick="hearts(18)">A little more love</button><button class="btn" onclick="go(7)">Visit the flowers again</button></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id),say=(id,t)=>$(id).textContent=t;
+const ring=(n,d,off,fill,s)=>Array.from({length:n},(_,i)=>`<path d="${d}" fill="url(#${fill})" stroke="${s}" stroke-width=".6" transform="rotate(${i*360/n+off} 50 45)"/>`).join('');
+const stem='<path d="M50 60Q54 105 50 158" stroke="#4d7048" stroke-width="4" fill="none"/><path d="M51 112Q22 82 8 98Q25 128 51 118ZM51 135Q75 100 94 112Q82 144 51 140Z" fill="url(#leaf)"/>';
+const petal='M50 45Q36 27 50 0Q64 27 50 45Z';
+let seeds='';for(let i=1;i<90;i++){const a=i*2.4,r=1.65*Math.sqrt(i);seeds+=`<circle cx="${50+r*Math.cos(a)}" cy="${45+r*Math.sin(a)}" r=".9" fill="${i>55?'#c58a35':'#8a5a2b'}"/>`}
+const heads={
+sun:ring(18,petal,10,'pet','#c87d10')+ring(18,'M50 45Q39 28 50 7Q61 28 50 45Z',0,'pet','#c87d10')+'<circle cx="50" cy="45" r="18" fill="url(#seed)"/>'+seeds,
+rose:ring(6,'M50 45C18 38 22 8 50 10C78 8 82 38 50 45Z',0,'red','#7c213b')+ring(5,'M50 45C28 38 33 17 50 20C67 17 72 38 50 45Z',36,'red','#7c213b')+ring(4,'M50 45C36 38 40 27 50 29C60 27 64 38 50 45Z',10,'red','#7c213b')+'<path d="M45 45Q44 37 52 39Q58 45 50 50Q41 49 43 42" fill="none" stroke="#751c36" stroke-width="1.8"/>',
+tulip:['M50 66C24 66 18 38 27 9Q45 22 50 40Z','M50 66C76 66 82 38 73 9Q55 22 50 40Z','M50 68C28 62 32 24 50 8C68 24 72 62 50 68Z'].map(d=>`<path d="${d}" fill="url(#pink)" stroke="#b9506c" stroke-width=".8"/>`).join('')};
+for(const k in heads)$('defs').insertAdjacentHTML('beforeend',`<g id="${k}">${stem}${heads[k]}</g>`);
+const flower=(k,x,y,r,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s}) translate(-50 -45)"><use href="#${k}"/></g>`;
+$('bouquet').innerHTML=flower('sun',105,85,-20)+flower('sun',212,78,17)+flower('tulip',60,137,-33,.9)+flower('tulip',264,135,32,.9)+flower('rose',160,70,0)+flower('rose',118,150,-12)+flower('sun',172,142,6,.85)+flower('rose',217,157,14)+
+'<path d="M60 165Q110 215 165 208L190 330H125Z" fill="url(#paper)"/><path d="M265 165Q215 220 140 214L134 330H196Z" fill="url(#paper)"/><path d="M142 262Q165 272 189 261L191 275Q165 286 140 276Z" fill="#a85e73"/><path d="M165 270C120 240 115 295 165 274C215 295 210 240 165 270M163 275L142 315M168 275L190 312" fill="none" stroke="#a85e73" stroke-width="6" stroke-linecap="round"/>';
+
+const tier=(y,w,h)=>{const x=150-w/2;let drip=`M${x} ${y}`;for(let i=0;i<8;i++){const s=w/8;drip+=`q${s/2} ${i%2?34:22} ${s} 0`}return `<path d="M${x} ${y}v${h}a${w/2} 14 0 0 0 ${w} 0v-${h}Z" fill="url(#pink)"/><path d="${drip}Z" fill="#fff3e8"/><ellipse cx="150" cy="${y}" rx="${w/2}" ry="14" fill="#fffaf2" stroke="#f0d8cc"/>`};
+let cake='<ellipse cx="150" cy="235" rx="135" ry="20" fill="#e9dfd8" stroke="#c9b9b0"/>'+tier(170,210,58)+tier(120,150,48);
+[112,150,188].forEach(x=>cake+=`<g onclick="blow(this)" style="cursor:pointer"><rect x="${x-16}" y="50" width="32" height="75" fill="transparent"/><rect x="${x-4}" y="78" width="8" height="45" rx="2" fill="#d9788f"/><path d="M${x-4} 92l8-6M${x-4} 107l8-6" stroke="#fff" stroke-width="3"/><path d="M${x} 79v-7" stroke="#443"/><path class="flame" d="M${x} 50Q${x+12} 68 ${x} 74Q${x-12} 68 ${x} 50Z" fill="#ffad33"/><path class="smoke" d="M${x} 70q-9-9 0-18t0-18" fill="none" stroke="#999" stroke-width="2"/></g>`);
+for(let i=0;i<9;i++)cake+=`<circle cx="${62+i*22}" cy="${219+10*Math.sin(Math.PI*i/8)}" r="6" fill="url(#red)"/>`;
+$('cake').innerHTML=cake;
+
+let wrong=0,taps=0;
+function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='s'+n));scrollTo(0,0);hearts(3);
+ if(n===10){taps=0;$('env').classList.remove('open');$('letter').style.display='none';$('more').hidden=true;say('r10','Tap the little envelope three times to open it.')}}
+function check(){if($('pin').value==='0215'){say('r3','Unlocked! A little surprise is waiting…');setTimeout(()=>go(4),650)}else{say('r3','Not quite! Try again, Miss. ♡'+(++wrong>1?" A little hint: It's the birthday of your creative student.":''));$('pin').value=''}}
+$('pin').onkeydown=e=>{if(e.key==='Enter')check()};
+function blow(c){c.classList.add('out');hearts(2);if(document.querySelectorAll('.out').length===3)say('r5','All three wishes are yours. May they come true! ♡')}
+function tap(){if(taps>2)return;taps++;hearts(2);say('r10',['A little closer… two more taps! ♡','Almost there… just one more! ♡','A letter, written just for you.'][taps-1]);if(taps===3){$('env').classList.add('open');setTimeout(()=>{$('letter').style.display='block';$('more').hidden=false;hearts(14)},700)}}
+function hearts(n){for(let i=0;i<n;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.cssText=`left:${Math.random()*95}vw;font-size:${12+Math.random()*14}px;animation-delay:${i*.1}s`;document.body.append(h);setTimeout(()=>h.remove(),7000)}}
+</script>
+</body>
+</html>
